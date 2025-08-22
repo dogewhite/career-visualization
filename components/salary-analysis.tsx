@@ -25,6 +25,23 @@ export function SalaryAnalysis({ data, analysis }: SalaryAnalysisProps) {
     return `${year}年${month}月`
   }
 
+  // 确保薪资数据为纯数字
+  const normalizeValue = (value: any): number => {
+    if (typeof value === 'number') return value
+    if (typeof value === 'string') {
+      // 移除所有非数字字符，提取纯数字
+      const numStr = value.replace(/[^\d.]/g, '')
+      return parseFloat(numStr) || 0
+    }
+    return 0
+  }
+
+  // 处理数据，确保value为纯数字
+  const normalizedData = data.map(item => ({
+    ...item,
+    value: normalizeValue(item.value)
+  }))
+
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       const data = payload[0].payload
@@ -56,7 +73,7 @@ export function SalaryAnalysis({ data, analysis }: SalaryAnalysisProps) {
 
       <div className="h-80 mb-6">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+          <BarChart data={normalizedData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
             <XAxis dataKey="date" tickFormatter={formatDate} stroke="hsl(var(--muted-foreground))" fontSize={12} />
             <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickFormatter={(value) => `${value}k`} />
@@ -64,9 +81,8 @@ export function SalaryAnalysis({ data, analysis }: SalaryAnalysisProps) {
             <Bar
               dataKey="value"
               radius={[4, 4, 0, 0]}
-              fill={(entry: any) => (entry.is_estimate ? "hsl(var(--orange))" : "hsl(var(--primary))")}
             >
-              {data.map((entry, index) => (
+              {normalizedData.map((entry, index) => (
                 <Bar key={`cell-${index}`} fill={entry.is_estimate ? "#f97316" : "hsl(var(--primary))"} />
               ))}
             </Bar>
